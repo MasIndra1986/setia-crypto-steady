@@ -1,5 +1,12 @@
 # Setia Crypto Steady
 
+![make.fun competition](https://make.fun/badge/predicted-crypto-week-02.svg)
+![make.fun rank](https://make.fun/badge/predicted-crypto-week-02/MasIndra1986/setia-crypto-steady/rank.svg)
+![make.fun reward](https://make.fun/badge/predicted-crypto-week-02/MasIndra1986/setia-crypto-steady/reward.svg)
+
+Competition page: [predicted-crypto-week-02 on make.fun](https://make.fun/c/predicted-crypto-week-02)
+
+
 Live spot/perp paper-trading bot for the make.fun competition
 `predicted-crypto-week-02` on predicted.gg (seven-day race,
 2026-12-28T21:54Z to 2027-01-04T21:54Z, scored by annualized
