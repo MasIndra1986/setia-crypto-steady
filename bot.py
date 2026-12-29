@@ -139,9 +139,20 @@ def place_order(state, symbol, side, qty):
     save_state(state)  # counter is durable before the order leaves
     resp = fetch(f"{API}/v1/orders", body, auth=True, retries=1)
     order = resp.get("order", resp)
+    # Fills settle asynchronously: the POST answers accepted/filled 0 and
+    # the position appears seconds later. Poll the order once, then
+    # treat an accepted market order as filled for tranche accounting;
+    # the gross cap (read from live positions) is the hard guard.
+    if order.get("id"):
+        time.sleep(3)
+        try:
+            got = fetch(f"{API}/v1/orders/{order['id']}", auth=True)
+            order = got.get("order", got)
+        except RuntimeError as exc:
+            log("order poll failed", exc)
     log("order", body["client_order_id"], side, symbol, body["qty"],
         "status", order.get("status"), "filled", order.get("filled_qty"))
-    if str(order.get("filled_qty") or "0") not in ("0", "0.0", ""):
+    if order.get("status") in ("accepted", "filled", "partially_filled"):
         state["fills"] += 1
         save_state(state)
     return order
@@ -228,7 +239,8 @@ def main():
         except RuntimeError as exc:
             log("refused", symbol, exc)
             return
-        if str(order.get("filled_qty") or "0") in ("0", "0.0", ""):
+        if order.get("status") not in ("accepted", "filled",
+                                        "partially_filled"):
             log("unfilled", symbol, order.get("status"))
             return
         state["tranches"][symbol] = done + 1
